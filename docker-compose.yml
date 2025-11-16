@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  llm-service:
+    build:
+      context: ./llm-service
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      - OTEL_SERVICE_NAME=llm-service
+      - OTEL_RESOURCE_ATTRIBUTES=service.name=llm-service,service.version=1.0.0
+    depends_on:
+      - otel-collector
+    networks:
+      - otel-demo
+
+  otel-collector:
+    build:
+      context: ./otel-collector
+      dockerfile: Dockerfile
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+      - "8081:8081"
+    environment:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-storage:8082
+      - OTEL_SERVICE_NAME=otel-collector
+      - COLLECTOR_CONFIG_RECEIVERS_OTLP_ENDPOINT=0.0.0.0:4317
+      - COLLECTOR_CONFIG_EXPORTERS_STORAGE_ENDPOINT=http://otel-storage:8082
+    depends_on:
+      - otel-storage
+    networks:
+      - otel-demo
+
+  otel-storage:
+    build:
+      context: ./otel-storage
+      dockerfile: Dockerfile
+    ports:
+      - "8082:8082"
+    environment:
+      - OTEL_SERVICE_NAME=otel-storage
+      - STORAGE_CONFIG_MAX_ENTRIES=10000
+      - STORAGE_CONFIG_RETENTION_TIME=3600s
+    networks:
+      - otel-demo
+
+networks:
+  otel-demo:
+    driver: bridge
