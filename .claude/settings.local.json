@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(openspec spec list:*)",
+      "Bash(openspec list:*)",
+      "Bash(openspec:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
